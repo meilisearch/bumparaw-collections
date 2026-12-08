@@ -31,7 +31,7 @@ impl<'bump, S: BuildHasher> Visitor<'bump> for BumpRawMapVisitor<'bump, S> {
         }
         while let Some(key) = map.next_key_seed(BumpStrSeed(self.bump))? {
             let value: &'bump RawValue = map.next_value()?;
-            top.insert(key, value);
+            top.insert(key.to_de(), value);
         }
         Ok(top)
     }
