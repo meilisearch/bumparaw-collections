@@ -312,7 +312,7 @@ impl<'de> Visitor<'de> for NullVisitor {
 /// The fields are all deserialized as [`RawValue`] (or `Option<RawValue>` for optional fields) for further parsing.
 ///
 /// ```rust
-/// make_struct!(
+/// bumparaw_collections::make_struct!(
 ///     /// An object field
 ///     pub mod object_field {
 ///         required: {
