@@ -206,7 +206,7 @@ impl<'de, S: BuildHasher> Visitor<'de> for ValueVisitor<'de, S> {
         }
         while let Some(key) = map.next_key_seed(crate::de::BumpStrSeed(self.bump))? {
             let value = map.next_value()?;
-            object.insert(key, value);
+            object.insert(key.to_de(), value);
         }
         Ok(Value::Object(object))
     }
