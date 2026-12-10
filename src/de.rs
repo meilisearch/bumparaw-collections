@@ -20,7 +20,7 @@ impl<'de, 'bump: 'de> DeserializeSeed<'de> for BumpStrSeed<'bump> {
     }
 }
 
-/// A string that references either the deserialized data or an allocated string.
+/// A string that references either the deserialized data or a bumpalo-allocated string.
 ///
 /// String in JSON can reference directly the underlying data, unless they contain escaped characters,
 /// in which case they require an allocation on deserialization
@@ -307,9 +307,17 @@ impl<'de> Visitor<'de> for NullVisitor {
     }
 }
 
-/// Declares a struct that can host named fields deserialized from a [`RawValue`] that contains a map.
+/// Declares a module containing a struct that can host named fields deserialized from a [`RawValue`] that contains a map.
 ///
-/// The fields are all deserialized as [`RawValue`] (or `Option<RawValue>` for optional fields) for further parsing.
+/// The resulting module contains:
+///
+/// - A `Value` type that can be obtained from a `&RawValue` that is a map with the appropriate required and optional fields
+/// - A `Fields` type that contain the name of the fields as strings, such that it can be destructured for serialization.
+/// - A `try_from_map(&RawValue, &Bump) -> Result<Value, serde_json::Error>` function that attempts to deserialize a raw value as a map.
+/// - A `fields()` function that returns a populated instance of the field names.
+/// - A `field_count() -> usize` function that returns the number of fields.
+///
+/// The fields in the `Value` struct are all deserialized as [`RawValue`] (or `Option<RawValue>` for optional fields) for further parsing.
 ///
 /// ```rust
 /// bumparaw_collections::make_struct!(
@@ -426,7 +434,6 @@ macro_rules! make_struct {
                     $($ofield,)*
                 })
             }
-
         }
     };
 }
