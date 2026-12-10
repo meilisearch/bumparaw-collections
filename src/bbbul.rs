@@ -159,7 +159,7 @@ impl<'bump, B: BitPacker> Bbbul<'bump, B> {
             Some((_, initial)) => {
                 (0..u8::BITS as u8) // shift from 0 to 31
                     .find(|&m| {
-                        initial_from_mantissa(initial, m).map_or(false, |n| n < self.area[0])
+                        initial_from_mantissa(initial, m).is_some_and(|n| n < self.area[0])
                     })
                     .map(|m| (Some(initial), m))
                     .unwrap_or((None, u8::MAX))
@@ -181,7 +181,7 @@ impl<'bump, B: BitPacker> Bbbul<'bump, B> {
 
         let new_initial = self.area[0];
         let initial = initial.and_then(|i| initial_from_mantissa(i, mantissa));
-        debug_assert!(initial.map_or(true, |n| n < self.area[0]));
+        debug_assert!(initial.is_none_or(|n| n < self.area[0]));
         let size = bp.compress_strictly_sorted(initial, self.area, &mut next_tail.bytes, bits);
         debug_assert_eq!(next_tail.bytes.len(), size);
 
